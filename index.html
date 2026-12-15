@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Apostle: Deus Ex: Invisible War decompilation progress</title>
+<meta name="description" content="Project Apostle. Progress of an independent, byte-matching decompilation of Deus Ex: Invisible War (PC). No game code or assets are hosted here.">
+<style>
+  :root {
+    --paper: #E8EDF1;
+    --ink: #14202B;
+    --soft: #51616F;
+    --rule: #C3CED8;
+    --exact: #1D4ED8;
+    --debt: #B9801A;
+    --todo: #CDD7E0;
+    --card: #F4F7F9;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--sans);
+    font-size: 17px; line-height: 1.55;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+  h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(2rem, 6.2vw, 3.4rem); line-height: 1.12;
+    letter-spacing: -0.01em; margin: 0 0 2rem; text-wrap: balance;
+  }
+  h1 .num { font-variant-numeric: tabular-nums; }
+  h2 {
+    font-family: var(--serif); font-weight: 400; font-size: 1.6rem;
+    line-height: 1.2; margin: 3.5rem 0 0.75rem;
+  }
+  p { margin: 0 0 1rem; max-width: 38rem; }
+  a { color: var(--exact); text-underline-offset: 0.15em; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--exact); outline-offset: 3px; }
+  .soft { color: var(--soft); }
+  .small { font-size: 0.9rem; }
+
+  /* The byte map: the game's own code in address order, 400 equal slices. */
+  .map {
+    display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px;
+    margin: 0 0 0.9rem;
+  }
+  .map i { display: block; aspect-ratio: 1; background: var(--todo); position: relative; }
+  .map i b { position: absolute; inset: 0; background: var(--exact); }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 0.5rem; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; }
+  .sw { width: 0.85rem; height: 0.85rem; display: inline-block; }
+  .sw.exact { background: var(--exact); } .sw.debt { background: var(--debt); } .sw.todo { background: var(--todo); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 2rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rule); }
+  .facts div strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .facts div span { font-size: 0.92rem; color: var(--soft); }
+
+  .bar { height: 0.7rem; background: var(--todo); display: flex; margin: 0.35rem 0 0.2rem; }
+  .bar .e { background: var(--exact); } .bar .d { background: var(--debt); }
+  .modules { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+  .modules li { margin: 0 0 1.1rem; }
+  .modules .row { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+
+  svg.chart { width: 100%; height: auto; display: block; margin: 1rem 0 0.4rem; }
+  .chart .grid { stroke: var(--rule); stroke-width: 1; }
+  .chart .line { fill: none; stroke: var(--exact); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--exact); }
+  .chart text { font-family: var(--sans); font-size: 12px; fill: var(--soft); }
+
+  ol.steps { margin: 1rem 0 0; padding-left: 1.4rem; max-width: 38rem; }
+  ol.steps li { margin: 0 0 0.75rem; padding-left: 0.25rem; }
+  ol.steps li::marker { font-family: var(--serif); color: var(--soft); }
+
+  .notice { background: var(--card); border-left: 4px solid var(--ink); padding: 1.1rem 1.25rem; margin: 1.25rem 0 0; }
+  .notice p:last-child { margin-bottom: 0; }
+  footer { margin-top: 4rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); }
+  @media (max-width: 34rem) { .map { grid-template-columns: repeat(25, 1fr); } body { font-size: 16px; } }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="soft" style="margin-bottom:1.25rem">Project Apostle</p>
+
+  <h1><span class="num" id="pct">35.2%</span> of Deus Ex: Invisible War's own code has been rebuilt to match the original, byte for byte.</h1>
+
+  <div class="map" id="map" role="img" aria-label="Map of the game's code showing how much has been matched"></div>
+  <ul class="legend">
+    <li><span class="sw exact"></span>Matched byte for byte</li>
+    <li><span class="sw todo"></span>Not matched yet</li>
+  </ul>
+  <p class="small soft" id="mapnote">Each square is one four-hundredth of the game's own code. Squares fill in proportion to progress.</p>
+
+  <div class="facts">
+    <div><strong id="f-fn">12,420</strong><span>functions matched exactly</span></div>
+    <div><strong id="f-bytes">1,378,521</strong><span id="f-bytes-of">of 3,913,040 bytes</span></div>
+    <div><strong id="f-debt">867</strong><span>functions that work the same but don't match yet. These are not counted.</span></div>
+  </div>
+
+  <h2>Progress over time</h2>
+  <p>The share of the game's own code that matches exactly. The scale runs to 100% so the distance left is plain.</p>
+  <svg class="chart" id="chart" viewBox="0 0 720 260" role="img" aria-label="Chart of exact share over time"></svg>
+  <p class="small soft" id="asof">Last updated 15 December 2026.</p>
+
+  <section id="modules-section" hidden>
+    <h2>By part of the game</h2>
+    <p>The same measure, split by area of the code.</p>
+    <ul class="modules" id="modules"></ul>
+  </section>
+
+  <h2>What "matched" means here</h2>
+  <p>A function counts only when the code compiled from the rebuilt source is identical to the code in the original game, byte for byte. The only bytes allowed to differ are address fields, which change whenever a program is laid out differently in memory, and each of those is checked to point at the same thing.</p>
+  <p>Functions that behave the same but compile to different bytes are tracked separately as unfinished work. They are never counted as done.</p>
+  <p>The measure covers the game's own code. Libraries the developers linked in, such as the physics engine and the C runtime, are left out.</p>
+
+  <h2>How a function gets counted</h2>
+  <ol class="steps">
+    <li>The function is rewritten in C++ from the original's machine code, and compiled with the same compiler the developers used in 2003.</li>
+    <li>A script compares the result with the original, instruction by instruction and then byte by byte. Nothing is counted on anyone's say-so.</li>
+    <li>The rebuilt function is swapped into the real game, which must then replay recorded play sessions frame for frame, exactly as the original does.</li>
+    <li>Only then does the change merge. If a later check finds a problem, the count goes back down.</li>
+  </ol>
+
+  <h2>How it's made</h2>
+  <p>Project Apostle is one person's hobby project. Most of the rewriting is done by an AI coding agent working in a loop, under rules and reviews set by its owner. That is why every claim on this page rests on a mechanical check against the original game and never on what a model reports about its own work.</p>
+  <p id="checks" class="soft small"></p>
+
+  <div class="notice">
+    <p><strong>No game code or assets are hosted here.</strong> This page shows numbers only. The project's source is private.</p>
+    <p>This project is not affiliated with or endorsed by the owners of Deus Ex or of the Unreal Engine. All trademarks belong to their owners. Running anything built from this work would require your own copy of the game.</p>
+  </div>
+
+  <footer class="small soft">
+    <p>Figures are generated from the project's own verification results and published by hand.</p>
+  </footer>
+</main>
+
+<script>
+// Seed figures, so the page shows real numbers even before progress.json loads.
+var SEED = {
+  as_of: "2026-12-15",
+  exact_bytes: 1378521,
+  first_party_bytes: 3913040,
+  exact_functions: 12420,
+  equivalent_functions: 867,
+  history: [
+    ["2026-12-04", 25.3], ["2026-12-07", 27.8], ["2026-12-08", 28.6], ["2026-12-09", 29.3],
+    ["2026-12-10", 29.75], ["2026-12-11", 31.54], ["2026-12-12", 32.49], ["2026-12-13", 32.98],
+    ["2026-12-14", 33.58], ["2026-12-15", 35.23]
+  ],
+  checks: { recordings: 7, frames: 18359 }
+};
+
+function n(x) { return Number(x).toLocaleString("en-US"); }
+function el(id) { return document.getElementById(id); }
+
+function render(d) {
+  var pct = 100 * d.exact_bytes / d.first_party_bytes;
+  el("pct").textContent = pct.toFixed(1) + "%";
+  el("f-fn").textContent = n(d.exact_functions);
+  el("f-bytes").textContent = n(d.exact_bytes);
+  el("f-bytes-of").textContent = "of " + n(d.first_party_bytes) + " bytes";
+  el("f-debt").textContent = n(d.equivalent_functions);
+
+  // Byte map: a real per-slice map if the data has one, otherwise proportional fill.
+  var map = el("map"); map.textContent = "";
+  var cells = 400, slices = Array.isArray(d.map) && d.map.length === cells ? d.map : null;
+  for (var i = 0; i < cells; i++) {
+    var c = document.createElement("i");
+    var f = slices ? slices[i] : Math.max(0, Math.min(1, pct / 100 * cells - i));
+    if (f > 0) { var b = document.createElement("b"); b.style.opacity = slices ? Math.max(0.12, f) : 1; if (!slices && f < 1) b.style.right = (100 - f * 100) + "%"; c.appendChild(b); }
+    map.appendChild(c);
+  }
+  el("mapnote").textContent = slices
+    ? "Each square is one four-hundredth of the game's own code, in the order it sits in the original program. Darker means more of that slice is matched."
+    : "Each square is one four-hundredth of the game's own code. Squares fill in proportion to progress.";
+
+  // History chart, 0 to 100 percent.
+  var h = d.history || [], svg = el("chart"), W = 720, H = 260, L = 44, R = 12, T = 12, B = 30;
+  var out = "";
+  [0, 25, 50, 75, 100].forEach(function (v) {
+    var y = T + (H - T - B) * (1 - v / 100);
+    out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '"/>' +
+           '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + v + '%</text>';
+  });
+  if (h.length > 1) {
+    var t0 = Date.parse(h[0][0]), t1 = Date.parse(h[h.length - 1][0]), span = Math.max(1, t1 - t0), pts = [];
+    h.forEach(function (p) {
+      var x = L + (W - L - R) * (Date.parse(p[0]) - t0) / span, y = T + (H - T - B) * (1 - p[1] / 100);
+      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    });
+    out += '<polyline class="line" points="' + pts.join(" ") + '"/>';
+    var last = pts[pts.length - 1].split(",");
+    out += '<circle class="dot" r="4.5" cx="' + last[0] + '" cy="' + last[1] + '"/>';
+    out += '<text x="' + L + '" y="' + (H - 8) + '">' + h[0][0] + '</text>' +
+           '<text x="' + (W - R) + '" y="' + (H - 8) + '" text-anchor="end">' + h[h.length - 1][0] + '</text>';
+  }
+  svg.innerHTML = out;
+
+  // Optional breakdown by part of the game.
+  var sec = el("modules-section"), ul = el("modules");
+  if (Array.isArray(d.modules) && d.modules.length) {
+    ul.textContent = "";
+    d.modules.forEach(function (m) {
+      var p = m.total_bytes ? 100 * m.exact_bytes / m.total_bytes : 0;
+      var li = document.createElement("li");
+      li.innerHTML = '<div class="row"><span></span><span>' + p.toFixed(1) + '%</span></div>' +
+        '<div class="bar"><span class="e" style="width:' + p.toFixed(2) + '%"></span></div>' +
+        '<div class="small soft">' + n(m.exact_bytes) + ' of ' + n(m.total_bytes) + ' bytes</div>';
+      li.querySelector(".row span").textContent = m.name;
+      ul.appendChild(li);
+    });
+    sec.hidden = false;
+  } else { sec.hidden = true; }
+
+  var when = new Date(d.as_of + "T12:00:00");
+  el("asof").textContent = "Last updated " + when.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  if (d.checks && d.checks.recordings) {
+    el("checks").textContent = "At the last update, the game with the rebuilt code swapped in replayed " +
+      d.checks.recordings + " recorded sessions, " + n(d.checks.frames) + " frames in all, identically to the original.";
+  }
+}
+
+render(SEED);
+fetch("progress.json", { cache: "no-store" })
+  .then(function (r) { return r.ok ? r.json() : null; })
+  .then(function (d) { if (d && d.exact_bytes && d.first_party_bytes) render(d); })
+  .catch(function () { /* keep the seed figures */ });
+</script>
+</body>
+</html>
