@@ -15,6 +15,8 @@ A byte-matching decompilation of Deus Ex: Invisible War. Project Apostle is an i
 | Recorded play sessions replayed identically at the last update | 7 (18,359 frames) |
 <!-- figures:end -->
 
+Read [how the work is verified](METHOD.md) and the [engineering log](ENGINEERING-LOG.md).
+
 **This repository holds progress figures only. It contains no game code and no game assets.** The project's source is private.
 
 ## What "matched" means
