@@ -4,6 +4,12 @@ A record of things that went wrong in Project Apostle, how each was found, and w
 
 The entries are the reason the method looks the way it does. Each check in the gate exists because something slipped past the checks before it.
 
+## 18 December 2026: an outside review found the checks could pass without checking
+
+A second AI model from a different company reviewed the repository read-only, with no access to the original game. Its verdict was that a passing gate did not prove every counted function had been checked: several checks could report success without doing their work. It found no function that was wrongly counted. Each finding was first reproduced as a failing test, and five of seven were confirmed in whole or large part. While fixing them, the project's own review found further gaps the outside reviewer had missed, including address fields in a few functions that no check had ever examined.
+
+**What changed.** Every confirmed gap was fixed in a way that only makes the checks stricter. Every function counted as exact was then put through the tightened checks. One function of 12,744 no longer qualified and was removed from the count, moving the share from 36.99% to 36.98%. Every address field that had gone unexamined turned out to be correct. Some limits remain and are tracked: the size list used for the total has small errors in both directions, which currently understate the figure slightly, and nobody outside the project can yet verify the count independently.
+
 ## 15 December 2026: code that is identical can still behave differently in the test build
 
 Two functions that matched the original byte for byte broke the game when swapped in. In both cases the cause was the test build itself. It mixes rebuilt code with the original, and a rebuilt function sits at a different address from the original's copy. One function stored and compared a function's address, so the two halves of the game disagreed about it. The other was recognised by the test harness through the address its original returned to.
