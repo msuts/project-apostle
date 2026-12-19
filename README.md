@@ -5,13 +5,13 @@ A byte-matching decompilation of Deus Ex: Invisible War. Project Apostle is an i
 ![Progress: share of the game's own code matched byte for byte](progress.svg)
 
 <!-- figures:start -->
-**35.2%** of the game's own code matches the original byte for byte, as of 15 December 2026.
+**37.4%** of the game's own code matches the original byte for byte, as of 19 December 2026.
 
 | | |
 |---|---|
-| Functions matched exactly | 12,420 |
-| Bytes matched | 1,378,521 of 3,913,040 |
-| Functions that work the same but don't match yet (not counted) | 867 |
+| Functions matched exactly | 12,802 |
+| Bytes matched | 1,462,695 of 3,912,756 |
+| Functions that work the same but don't match yet (not counted) | 934 |
 | Recorded play sessions replayed identically at the last update | 7 (18,359 frames) |
 <!-- figures:end -->
 
