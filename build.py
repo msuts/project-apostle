@@ -12,6 +12,7 @@ import json
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 PAPER, INK, SOFT, RULE = "#E8EDF1", "#14202B", "#51616F", "#C3CED8"
@@ -111,6 +112,24 @@ def figures(d):
     return "\n".join(lines)
 
 
+def badges(d):
+    """A row of shields.io badges. The figure is written into the badge's address, so nothing is fetched from this repo."""
+    pct = 100 * d["exact_bytes"] / d["first_party_bytes"]
+    colour = "b31b1b" if pct < 50 else "c9a227" if pct < 90 else "2e7d32"
+
+    def badge(label, message, colour, alt, extra=""):
+        esc = lambda t: quote(t.replace("-", "--").replace("_", "__"), safe="")
+        return f"![{alt}](https://img.shields.io/badge/{esc(label)}-{esc(message)}-{colour}{extra})"
+
+    return " ".join([
+        badge("language", "C++", "00599C", "Language: C++", "?logo=cplusplus"),
+        badge("compiler", "MSVC 7.1 (13.10.3077)", "5C2D91", "Compiler: MSVC 7.1"),
+        badge("target", "PC", "b31b1b", "Target: PC"),
+        badge("Deus Ex: Invisible War decomp", f"{pct:.1f}% of the code", colour,
+              f"{pct:.1f}% of the code matched"),
+    ])
+
+
 def main():
     d = json.loads((HERE / "progress.json").read_text(encoding="utf-8"))
     (HERE / "progress.svg").write_text(svg(d), encoding="utf-8", newline="\n")
@@ -120,6 +139,14 @@ def main():
     new, count = re.subn(r"<!-- figures:start -->.*?<!-- figures:end -->", lambda _: block, text, flags=re.S)
     if count != 1:
         raise SystemExit("README.md must contain exactly one figures:start / figures:end block")
+    row = f"<!-- badges:start -->\n{badges(d)}\n<!-- badges:end -->"
+    new, count = re.subn(r"<!-- badges:start -->.*?<!-- badges:end -->", lambda _: row, new, flags=re.S)
+    if count == 0:      # first run: put the row under the title
+        new, count = re.subn(r"\A(# [^\n]*\n)", lambda m: m.group(1) + "\n" + row + "\n", new)
+        if count != 1:
+            raise SystemExit("README.md must start with a '# Title' line")
+    elif count != 1:
+        raise SystemExit("README.md must contain at most one badges:start / badges:end block")
     readme.write_text(new, encoding="utf-8", newline="\n")
     pct = 100 * d["exact_bytes"] / d["first_party_bytes"]
     print(f"progress.svg and README.md updated: {pct:.2f}% as of {d['as_of']}")

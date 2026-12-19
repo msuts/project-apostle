@@ -1,5 +1,9 @@
 # Project Apostle
 
+<!-- badges:start -->
+![Language: C++](https://img.shields.io/badge/language-C%2B%2B-00599C?logo=cplusplus) ![Compiler: MSVC 7.1](https://img.shields.io/badge/compiler-MSVC%207.1%20%2813.10.3077%29-5C2D91) ![Target: PC](https://img.shields.io/badge/target-PC-b31b1b) ![37.4% of the code matched](https://img.shields.io/badge/Deus%20Ex%3A%20Invisible%20War%20decomp-37.4%25%20of%20the%20code-b31b1b)
+<!-- badges:end -->
+
 A byte-matching decompilation of Deus Ex: Invisible War. Project Apostle is an independent hobby project to rebuild the source code of Deus Ex: Invisible War (PC, 2003) so that it compiles to the same bytes as the original game.
 
 ![Progress: share of the game's own code matched byte for byte](progress.svg)
