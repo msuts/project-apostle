@@ -23,7 +23,7 @@ Read [how the work is verified](METHOD.md) and the [engineering log](ENGINEERING
 
 The same figures and documents are on the [project site](https://msuts.github.io/project-apostle/).
 
-**This repository holds progress figures, documents about the method, and the project's site. It contains no game code and no game assets.** The project's source is private.
+**This repository holds progress figures, documents about the method, and the project's site. It contains no game code and no game assets.** It also holds the two small scripts that build the picture, the table and the site's method and log pages. The project's source is private.
 
 ## What "matched" means
 
@@ -46,7 +46,7 @@ This is one person's project. Most of the rewriting is done by an AI coding agen
 
 ## How this page updates
 
-`progress.json` holds the figures: totals, dates and the map, nothing else. `build.py` turns it into the picture and the table above. A small script updates both once a day: it checks the figures, redraws the picture and the table, and publishes only those files.
+`progress.json` holds the figures: totals, dates and the map, nothing else. `build.py` turns it into the picture and the table above. Once a day, a separate small script checks the figures, updates the figures file, the picture and the table, and publishes only those three files.
 
 ## Legal
 
