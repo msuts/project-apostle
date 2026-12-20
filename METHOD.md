@@ -1,6 +1,6 @@
 # How Project Apostle works
 
-This document describes how the project decides that a piece of Deus Ex: Invisible War has been rebuilt correctly. It contains no game code. Figures in it are as of 15 December 2026.
+This document describes how the project decides that a piece of Deus Ex: Invisible War has been rebuilt correctly. It contains no game code. Figures in it are as of 19 December 2026.
 
 ## The goal
 
@@ -16,7 +16,7 @@ The headline figure is the share of the game's own code, measured in bytes, that
 
 ## The three states of a function
 
-**Exact.** The compiled bytes are identical to the original's, outside address fields. Address fields are the parts of an instruction that hold the location of another function or variable. They legitimately differ whenever a program is laid out differently in memory, so they are masked for the byte comparison, and then each one is checked separately to confirm it points at the matching thing. Only exact functions count toward the headline.
+**Exact.** The compiled bytes are identical to the original's, outside address fields. Address fields are the parts of an instruction that hold the location of another function or variable. They legitimately differ whenever a program is laid out differently in memory, so they are masked for the byte comparison, and address fields are then checked separately to point at the same thing. Only exact functions count toward the headline.
 
 **Equivalent.** The function has been rewritten and a reviewer judged that it behaves the same, but the compiler produced different bytes, usually a different choice of registers or instruction order. These are tracked as unfinished work and are not counted. The label means reviewed. It does not mean verified.
 
@@ -29,7 +29,7 @@ Every batch of work goes through an automated gate of more than twenty steps bef
 1. **Build with the original compiler.** The source is compiled with the same compiler version the developers used in 2003, with the same settings.
 2. **Compare instructions.** An open-source comparison tool from the LEGO Island decompilation project, reccmp, pairs each rebuilt function with the original and compares them instruction by instruction. The project runs it with one fix backported from a later release.
 3. **Compare bytes.** A separate step compares every function counted as exact against the original, byte for byte. This exists because an instruction can be encoded in more than one way, and a comparison of disassembled text cannot always tell the encodings apart.
-4. **Check the address fields.** Every address field the comparison tool cannot verify by itself is checked against a list, and any unverified one fails the gate.
+4. **Check the address fields.** Address fields are checked to point at the same thing. Those the comparison tool cannot verify by itself are checked against a list, and an unverified one fails the gate.
 5. **Ratchets.** Counts that must never get worse, such as the number of unexplained exceptions, are stored, and a change that worsens one is refused.
 6. **No regressions.** Any function that was exact before and is not exact now fails the gate.
 
@@ -37,7 +37,11 @@ Every batch of work goes through an automated gate of more than twenty steps bef
 
 A check that never fails proves nothing. So each check in the gate has controls: deliberately broken versions of the check, or deliberately wrong inputs, that must be caught. If a control is not caught, the test run fails.
 
-At the time of writing there are about 250 tests and about 290 controls. For example, the byte comparison is run against a copy of a real function with one instruction re-encoded, and it must flag it.
+At the time of writing there are more than 450 tests and about 400 controls. For example, the byte comparison is run against a copy of a real function with one instruction re-encoded, and it must flag it.
+
+## Outside review
+
+On 18 December 2026 a second AI model from a different company reviewed the repository read-only, without the original game. It found that several checks could report success without doing their work. It did not find any function that was wrongly counted. Each of its seven findings was tested first: five were confirmed in whole or in large part and two in part, and every confirmed gap was reproduced as a failing test before it was fixed. The fixes themselves only made the checks stricter, and every counted function was then put through the tightened checks. One function could not be verified by the tightened check and was removed from the count. In a later, separate change that had its own independent review, that check was refined to recognise a plain numeric constant, and the function was restored. A second pass by the same reviewer confirmed its original findings closed and raised narrower ones, about address fields that are encoded identically in both builds. Those are being worked through the same way. The engineering log has the details.
 
 ## Testing in the real game
 
@@ -49,8 +53,8 @@ Two safeguards keep this honest. The untouched original must first reproduce its
 
 ## Where the code comes from
 
-- Function bodies are written from the original program's machine code and nothing else.
-- Nothing is written from memory of any game's or engine's source code, by a person or by a model.
+- Function bodies are written from the original program's machine code. There are two exceptions, both described in this document: a small amount of licensed text adapted from another project, and some early bodies written from recall, which are being rewritten.
+- Since 29 November 2026, nothing is written from memory of any engine or game source, by a person or by a model. Bodies written before that rule are being rewritten from the binary.
 - Names for functions and types need evidence: either something in the game's own files, or a public source that can be cited.
 - Leaked or confidential source code is not used, and is not looked at.
 - Where publicly available code with a license was adapted, its notice is kept. A small amount of source text was adapted from the Thief3-Decomp project under its MIT license.
@@ -68,7 +72,9 @@ The project's owner sets the rules, decides anything that changes what a check m
 These are the places where the project's claims are weaker than the headline, stated plainly.
 
 - **Nobody outside the project can check it yet.** The source is private, so for now these figures rest on the project's word and on this description of the method. Publishing commitments to each day's state is the first step toward fixing that.
+- **The address field check has gaps.** An outside review in December 2026 found cases this check does not yet fully cover, where a field is encoded identically in both builds; those are being closed.
+- **The total has small errors.** The size list used for it is slightly off in both directions, which currently understates the figure slightly.
 - **"Equivalent" reviews are fallible.** A blind re-review of 20 sampled equivalent functions disagreed with one of them, which turned out to have a real difference in a rare case. That is why equivalent functions are not counted.
-- **The replay tests do not cover everything.** About 84% of rebuilt functions run in the test build. Most of the rest cannot yet run safely because the classes they belong to are not finished. Seven recorded sessions also exercise only part of the game.
+- **The replay tests do not cover everything.** As of 15 December 2026, about 84% of rebuilt functions (those matched or reviewed as equivalent) run in the test build. Most of the rest cannot yet run safely because the classes they belong to are not finished. Seven recorded sessions also exercise only part of the game.
 - **A provenance cleanup is still in progress.** An internal audit in November 2026 found function bodies that had been written from a model's recall of engine source instead of from the binary. The rule above was added then, and those functions are being rewritten from the binary alone in separate clean sessions. Some remain to be done.
 - **The source still carries test scaffolding.** A small number of functions contain branches that exist only for the test build. They do not affect the build that is compared with the original, new ones are refused by the gate, and the existing ones are being removed.

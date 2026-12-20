@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions: Project Apostle</title>
+<meta name="description" content="Common questions about Project Apostle: what counts as matched, how AI is used, how the figures are checked, and what is not public.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23CDD7E0' d='M0 0h16v16H0z'/%3E%3Cpath fill='%231D4ED8' d='M1 1h4v4H1zM6 1h4v4H6zM1 6h4v4H1zM11 6h4v4h-4zM6 11h4v4H6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" type="application/atom+xml" title="Project Apostle engineering log" href="log.xml">
+<noscript><style>.needs-js { display: none; }</style></noscript>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="site-header">
+  <p class="name">Project Apostle</p>
+  <nav aria-label="Pages">
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="method.html">How it works</a></li>
+      <li><a href="log.html">Engineering log</a></li>
+      <li><a href="questions.html" aria-current="page">Questions</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="content">
+  <h1>Questions</h1>
+
+  <h2 id="matched">What does "matched" mean, and what is not counted?</h2>
+  <p>A function counts only when the code compiled from the rebuilt source is identical to the code in the original game, byte for byte. The only bytes allowed to differ are address fields, which change whenever a program is laid out differently in memory. Address fields are checked to point at the same thing. An outside review in December 2026 found cases this check does not yet fully cover, where a field is encoded identically in both builds; those are being closed, and the <a href="method.html#known-weaknesses">method page</a> lists the limits that remain.</p>
+  <p>Three things are left out of the headline figure:</p>
+  <ul class="text">
+    <li><strong>Equivalent functions.</strong> These have been reviewed as behaving the same, not verified, and they compile to different bytes. They are tracked as unfinished work.</li>
+    <li><strong>Functions folded at link.</strong> Their bodies are exact, but the original's linker merged them with identical functions elsewhere, so the surrounding tables point at a different copy. They are listed separately.</li>
+    <li><strong>Libraries that were linked in ready-made,</strong> such as the physics engine and the C runtime. They are not part of the total and are not being rebuilt.</li>
+  </ul>
+  <p>The method page describes <a href="method.html#the-three-states-of-a-function">the three states of a function</a> in full.</p>
+
+  <h2 id="source">Why is the source private, and could that change?</h2>
+  <p>Some early function bodies in the project were not derived from the game's machine code alone (see the <a href="log.html#2026-11-29">29 November entry in the engineering log</a>), and those are still being rewritten. The source stays private until that cleanup is done. The intention is to publish it when the decompilation is finished, or earlier once the source contains nothing that was not derived from the binary, apart from the small amount of licensed text described on the <a href="method.html#where-the-code-comes-from">method page</a>.</p>
+
+  <h2 id="ai">How is AI used?</h2>
+  <p>Most of the rewriting is done by an AI coding agent, Claude Code, running in an unattended loop. It picks functions, writes them, and submits them to an automated gate. A second, independent model run reviews each batch.</p>
+  <p>The agent's own report that a function is correct counts for nothing. What counts is the mechanical checks against the original game. The project's owner sets the rules, decides anything that changes what a check means, and approves every change to the safety guards.</p>
+  <p>Function bodies are meant to be written from the original program's machine code, never from a person's or a model's memory of any source code. An internal audit found functions written from a model's recall, and the rule was added then. They are being rewritten, and <a href="log.html#2026-11-29">that work is not finished</a>.</p>
+
+  <h2 id="checked">How are the figures checked?</h2>
+  <p>The rebuilt source is compiled with the same compiler version the developers used in 2003. The result is compared with the original instruction by instruction, then byte by byte, and the address fields are checked. A change that makes any function stop matching is refused. The checks are themselves tested with deliberate mistakes that they must catch.</p>
+  <p>The rebuilt code is also swapped into the real game, which must replay recorded play sessions exactly as the original does. This does not cover everything: some rebuilt functions cannot yet run in the test build, and the sessions exercise only part of the game. The method page lists the <a href="method.html#known-weaknesses">known weaknesses</a>.</p>
+
+  <h2 id="verify">Can someone outside the project verify them?</h2>
+  <p>Not yet. The source is private, so for now the figures rest on the project's word and on its description of the method.</p>
+  <p>An AI model from a different company has reviewed the project's private repository, read-only and without access to the original game. It found no function that was wrongly counted, but it did find checks that could pass without doing their work. The <a href="log.html#2026-12-18">log entry on that review</a> says what was found and what changed.</p>
+
+  <h2 id="affiliation">Is this affiliated with the game's owners?</h2>
+  <p>No. Project Apostle is an independent hobby project. It is not affiliated with or endorsed by the owners of Deus Ex or of the Unreal Engine, and all trademarks belong to their owners.</p>
+
+  <h2 id="use">What do I need to use the result?</h2>
+  <p>Running anything built from this work would require your own copy of the game. There is nothing to run in the public repository: it holds progress figures, documents about the method, and this site.</p>
+
+  <h2 id="release">Will anything be released to run?</h2>
+  <p>Not today. The only goal right now is the byte-matching decompilation of the PC version, and nothing to run will be released until that work is done. Anything released later would be source code and tools, never game files, and would need your own copy of the game.</p>
+</main>
+
+<footer class="site-footer">
+  <p>This project is not affiliated with or endorsed by the owners of Deus Ex or of the Unreal Engine. All trademarks belong to their owners. Running anything built from this work would require your own copy of the game.</p>
+  <p><span id="as-of" class="needs-js">Loading the date of the latest figures.</span> <a href="https://github.com/msuts/project-apostle">Repository on GitHub</a></p>
+</footer>
+</body>
+</html>

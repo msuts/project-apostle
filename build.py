@@ -64,7 +64,7 @@ def svg(d):
 
     stats = [(n(d["exact_functions"]), "functions matched exactly"),
              (n(d["exact_bytes"]), f"of {n(d['first_party_bytes'])} bytes"),
-             (n(d["equivalent_functions"]), "work the same, not counted yet")]
+             (n(d["equivalent_functions"]), "reviewed as equivalent, not counted")]
     colw = (W - 2 * pad) / 3
     for i, (big, small) in enumerate(stats):
         x = pad + i * colw
@@ -98,7 +98,7 @@ def figures(d):
              "| | |", "|---|---|",
              f"| Functions matched exactly | {n(d['exact_functions'])} |",
              f"| Bytes matched | {n(d['exact_bytes'])} of {n(d['first_party_bytes'])} |",
-             f"| Functions that work the same but don't match yet (not counted) | {n(d['equivalent_functions'])} |"]
+             f"| Functions reviewed as equivalent that don't match yet (not counted) | {n(d['equivalent_functions'])} |"]
     c = d.get("checks") or {}
     if c.get("recordings"):
         lines.append(f"| Recorded play sessions replayed identically at the last update | "

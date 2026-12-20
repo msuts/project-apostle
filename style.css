@@ -1,0 +1,112 @@
+/* Shared by every page of the Project Apostle site. */
+:root {
+  --paper: #E8EDF1;
+  --ink: #14202B;
+  --soft: #51616F;
+  --rule: #C3CED8;
+  --exact: #1D4ED8;
+  --todo: #CDD7E0;
+  --accent: #B9801A;
+  --panel: #F4F7F9;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+
+.site-header, main, .site-footer { max-width: 48.5rem; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+main { padding-top: 3rem; padding-bottom: 1rem; }
+
+a { color: var(--exact); text-underline-offset: 0.15em; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--exact); outline-offset: 3px; }
+
+.skip { position: absolute; left: -999rem; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; background: var(--panel); padding: 0.5rem 0.9rem; }
+
+/* Top navigation */
+.site-header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+  gap: 0.25rem 1.5rem; padding-top: 1.25rem;
+}
+.site-header .name { font-family: var(--serif); font-size: 1.1rem; margin: 0; }
+.site-header ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; list-style: none; margin: 0; padding: 0; font-size: 0.94rem; }
+.site-header li a { display: block; padding: 0.35rem 0; color: var(--soft); text-decoration: none; border-bottom: 2px solid transparent; }
+.site-header li a:hover { color: var(--ink); border-bottom-color: var(--rule); }
+.site-header li a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+
+/* Text */
+h1, h2 { font-family: var(--serif); font-weight: 400; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 5.6vw, 3rem); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 1.75rem; }
+h2 { font-size: 1.55rem; line-height: 1.25; margin: 3rem 0 0.75rem; }
+h3 { font-size: 1.05rem; line-height: 1.4; margin: 2rem 0 0.5rem; }
+p { margin: 0 0 1rem; }
+p, ul.text, ol.text { max-width: 38rem; }
+ul.text, ol.text { margin: 0 0 1rem; padding-left: 1.5rem; }
+ul.text li, ol.text li { margin: 0 0 0.6rem; padding-left: 0.2rem; }
+li::marker { color: var(--soft); }
+.soft { color: var(--soft); }
+.small { font-size: 0.92rem; }
+
+.table { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.35rem 1.75rem 0.35rem 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; }
+
+/* The map: the game's own code in order, 400 equal slices */
+.map { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; margin: 0 0 0.9rem; }
+.map i { display: block; aspect-ratio: 1; background: var(--todo); position: relative; }
+.map i b { position: absolute; inset: 0; background: var(--exact); animation: appear 0.6s ease-out; }
+@keyframes appear { from { opacity: 0; } }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 0.5rem; padding: 0; list-style: none; font-size: 0.92rem; }
+.legend li { display: flex; align-items: center; gap: 0.5rem; }
+.legend span { width: 0.85rem; height: 0.85rem; background: var(--todo); }
+.legend .exact { background: var(--exact); }
+
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.25rem 1.75rem;
+  margin: 2rem 0 0; padding: 1.5rem 0 0; border-top: 1px solid var(--rule);
+}
+.facts strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.7rem; line-height: 1.2; }
+.facts span { display: block; font-size: 0.92rem; line-height: 1.45; color: var(--soft); }
+
+/* History chart. Drawn at the size it is shown, so its labels stay readable on a phone. */
+.chart { display: block; width: 100%; height: 260px; margin: 1.25rem 0 0.75rem; }
+.chart line { stroke: var(--rule); }
+.chart polyline { fill: none; stroke: var(--exact); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart circle { fill: var(--exact); }
+.chart text { font-family: var(--sans); font-size: 12px; fill: var(--soft); }
+.chart .last { font-size: 14px; fill: var(--ink); }
+summary { cursor: pointer; width: fit-content; }
+details table { margin-top: 0.75rem; }
+
+.modules { list-style: none; margin: 1.25rem 0 0; padding: 0; }
+.modules li { margin: 0 0 1.1rem; }
+.modules .row { display: flex; justify-content: space-between; gap: 1rem; }
+.modules .bar { height: 0.7rem; background: var(--todo); margin: 0.35rem 0 0.2rem; }
+.modules .bar span { display: block; height: 100%; background: var(--exact); }
+
+/* Engineering log */
+.entry { border-top: 1px solid var(--rule); margin-top: 2.5rem; padding-top: 1.5rem; scroll-margin-top: 1rem; }
+.entry h2 { margin-top: 0; }
+.entry h2 a { display: block; width: fit-content; font-family: var(--sans); font-size: 0.92rem; margin-bottom: 0.35rem; }
+.entry h2 span { display: block; }
+.entry h2 span::first-letter { text-transform: uppercase; }
+.entry:target { border-top-color: var(--ink); }
+
+.site-footer { margin-top: 3.5rem; padding-bottom: 3rem; font-size: 0.92rem; color: var(--soft); }
+.site-footer::before { content: ""; display: block; border-top: 1px solid var(--rule); margin-bottom: 1.25rem; }
+.site-footer p { margin-bottom: 0.6rem; }
+
+@media (max-width: 34rem) {
+  body { font-size: 16px; }
+  main { padding-top: 2rem; }
+  .site-header ul { gap: 0 0.8rem; font-size: 0.88rem; }
+  .map { grid-template-columns: repeat(25, 1fr); }
+  .chart { height: 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
