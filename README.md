@@ -1,7 +1,7 @@
 # Project Apostle
 
 <!-- badges:start -->
-![Language: C++](https://img.shields.io/badge/language-C%2B%2B-00599C?logo=cplusplus) ![Compiler: MSVC 7.1](https://img.shields.io/badge/compiler-MSVC%207.1%20%2813.10.3077%29-5C2D91) ![Target: PC](https://img.shields.io/badge/target-PC-b31b1b) ![40.6% of the code matched](https://img.shields.io/badge/Deus%20Ex%3A%20Invisible%20War%20decomp-40.6%25%20of%20the%20code-b31b1b)
+![Language: C++](https://img.shields.io/badge/language-C%2B%2B-00599C?logo=cplusplus) ![Compiler: MSVC 7.1](https://img.shields.io/badge/compiler-MSVC%207.1%20%2813.10.3077%29-5C2D91) ![Target: PC](https://img.shields.io/badge/target-PC-b31b1b) ![42.9% of the code matched](https://img.shields.io/badge/Deus%20Ex%3A%20Invisible%20War%20decomp-42.9%25%20of%20the%20code-b31b1b)
 <!-- badges:end -->
 
 A byte-matching decompilation of Deus Ex: Invisible War. Project Apostle is an independent hobby project to rebuild the source code of Deus Ex: Invisible War (PC, 2003) so that it compiles to the same bytes as the original game.
@@ -9,13 +9,13 @@ A byte-matching decompilation of Deus Ex: Invisible War. Project Apostle is an i
 ![Progress: share of the game's own code matched byte for byte](progress.svg)
 
 <!-- figures:start -->
-**40.6%** of the game's own code matches the original byte for byte, as of 27 December 2026.
+**42.9%** of the game's own code matches the original byte for byte, as of 29 December 2026.
 
 | | |
 |---|---|
-| Functions matched exactly | 13,256 |
-| Bytes matched | 1,585,939 of 3,904,999 |
-| Functions reviewed as equivalent that don't match yet (not counted) | 866 |
+| Functions matched exactly | 13,500 |
+| Bytes matched | 1,675,794 of 3,904,999 |
+| Functions reviewed as equivalent that don't match yet (not counted) | 801 |
 | Recorded play sessions replayed identically at the last update | 7 (18,359 frames) |
 <!-- figures:end -->
 
